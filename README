@@ -20,7 +20,7 @@ are installed, and that the CLES and LOSC commands are available.
 =======================================
  Disclaimer 
 =======================================
-ATHENA is a free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+ATHENA is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
 ATHENA is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details at <http://www.gnu.org/licenses/>.
 A copy of the license is provided in the LICENSE file.
@@ -30,7 +30,10 @@ A copy of the license is provided in the LICENSE file.
  Citation
 =======================================
 If you use ATHENA, please cite Bétrisey et al. (2023, 2026).
-TODO: full references.
+- Bétrisey et al. (2023), A&A, 676, A10:
+  https://scixplorer.org/abs/2023A%26A...676A..10B/abstract
+- Bétrisey et al. (2026), A&A, 710, A134:
+  https://scixplorer.org/abs/2026A%26A...710A.134B/abstract
 
 
 =======================================
@@ -40,8 +43,14 @@ TODO: full references.
 - Python 3 with numpy, pandas and matplotlib
 - AIMS: results of the modelling of each target (see "Inputs" below)
 - CLES (version 19.2) and LOSC (version 42.2), with the commands select-cles, haya, cles,
-  summary, addatmos, model19 and cles2osc in the PATH, as well as targetfreqL42 and
-  eig_calcL42 (variants of LOSC)
+  summary, addatmos, model19 and cles2osc in the PATH
+- targetfreqL42 and eig_calcL42 in the PATH. These variants of LOSC are not distributed
+  with ATHENA. Equivalent commands must provide:
+    targetfreqL42 <model>.mod <lmax>   -> <model>.freq     (one header line, then 5 columns:
+                                                            l, n, frequency [muHz],
+                                                            adimensional frequency, inertia)
+    eig_calcL42 <model>.mod <lmax>     -> <model>.mod.eig  (eigenfunctions read by
+                                                            InversionKit)
 - Java and the no-GUI version of InversionKit (jar file, see InversionKitJar in config.sh)
 
 
@@ -163,7 +172,8 @@ Inversions/
     + the InversionKit results
 
 Diagnostics/current/
-    Safety     one line per run: date, script and status (OK, WARNING or FAILED with the
-               failing step). Check this file first when running many targets.
+    Safety     status of each run: a final line OK (with the number of warnings) or FAILED
+               (with the failing step), and one line per WARNING. Check this file first
+               when running many targets.
     Options    configuration used for each run: ATHENA version (VERSION file), arguments
                and values of all the config.sh variables, after the consistency checks
