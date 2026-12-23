@@ -1,0 +1,70 @@
+cff-version: 1.2.0
+message: >-
+  If you use ATHENA, please cite Bétrisey et al. (2023, 2026) and the Zenodo
+  archive of the version that you used.
+type: software
+title: "ATHENA: Automatised Toolbox for High-precision EstimatioN of Asteroseismic characterisations"
+abstract: >-
+  ATHENA automates the FICO procedure of Bétrisey et al. (2023, 2026), from the
+  AIMS modelling results to the structural inversions with InversionKit. ATHENA
+  is research software. It requires compatible versions of AIMS, CLES, LOSC and
+  InversionKit, which are not distributed with it.
+authors:
+  - family-names: Bétrisey
+    given-names: Jérôme
+    orcid: "https://orcid.org/0000-0002-6462-3683"
+version: "3.3"
+date-released: "2026-12-23"
+# DOI of all the versions (always leads to the latest one)
+doi: 10.5281/zenodo.25560447
+license: GPL-3.0-or-later
+repository-code: "https://github.com/JeromeBetrisey/ATHENA"
+keywords:
+  - Asteroseismology
+  - Stellar structure
+  - Seismic inversions
+  - Solar-like stars
+  - FGK stars
+references:
+  - type: article
+    title: "Asteroseismic modelling strategies in the PLATO era. I. Mean density inversions and direct treatment of the seismic information"
+    authors:
+      - {family-names: Bétrisey, given-names: J.}
+      - {family-names: Buldgen, given-names: G.}
+      - {family-names: Reese, given-names: D. R.}
+      - {family-names: Farnir, given-names: M.}
+      - {family-names: Dupret, given-names: M.-A.}
+      - {family-names: Khan, given-names: S.}
+      - {family-names: Goupil, given-names: M.-J.}
+      - {family-names: Eggenberger, given-names: P.}
+      - {family-names: Meynet, given-names: G.}
+    journal: "Astronomy & Astrophysics"
+    year: 2023
+    volume: 676
+    start: A10
+    doi: 10.1051/0004-6361/202346258
+  - type: article
+    title: "Asteroseismic modelling strategies in the PLATO era. II. Automation of seismic inversions and quality assessment procedure"
+    authors:
+      - {family-names: Bétrisey, given-names: J.}
+      - {family-names: Buldgen, given-names: G.}
+      - {family-names: Reese, given-names: D. R.}
+      - {family-names: Meynet, given-names: G.}
+    journal: "Astronomy & Astrophysics"
+    year: 2024
+    volume: 681
+    start: A99
+    doi: 10.1051/0004-6361/202347594
+  - type: article
+    title: "Asteroseismic modelling of main-sequence solar-like stars and Kepler exoplanet host stars with the FICO procedure. I. Catalogue of fundamental stellar properties"
+    authors:
+      - {family-names: Bétrisey, given-names: J.}
+      - {family-names: Reese, given-names: D. R.}
+      - {family-names: Pezzotti, given-names: C.}
+      - {family-names: Goupil, given-names: M. J.}
+      - {family-names: Cunha, given-names: M. S.}
+    journal: "Astronomy & Astrophysics"
+    year: 2026
+    volume: 710
+    start: A134
+    doi: 10.1051/0004-6361/202557377
