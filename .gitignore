@@ -1,0 +1,44 @@
+# Ignore Python cache files and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Ignore local files (e.g. personal config.sh used with ATHENA_CONFIG)
+local/
+
+# Ignore the personal list of targets
+/targets.txt
+
+# Ignore target data and results of ATHENA
+*_AIMS/
+*-freq-obs.txt
+Sequence*/
+Inversions*/
+Diagnostics/
+
+# Ignore Slurm output files
+slurm-*.out
+slurm-*.err
+
+# Ignore external software (InversionKit)
+*.jar
+
+# Ignore folders related to IDEs
+.vscode/
+.idea/
+
+# Ignore files created by MacOS
+.DS_Store
+
+# Ignore files created by Claude
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.mcp.json
+
+# Ignore confidential files
+.env
+.env.*
+*.pem
+*.key

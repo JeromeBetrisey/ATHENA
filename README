@@ -1,0 +1,169 @@
+================================================================================================================
+====          Automatised Toolbox for High-precision EstimatioN of Asteroseismic characterisations          ====
+================================================================================================================
+
+=======================================
+ Credits 
+=======================================
+Copyright (c) Jérôme Bétrisey, 2024-2026
+Version 3.3
+
+ATHENA automates the FICO procedure of Bétrisey et al. (2023, 2026): from the results of
+the AIMS modelling of a target, it computes the corresponding CLES evolutionary sequence,
+selects the optimal model (stellar radius and echelle diagram), computes its oscillation
+frequencies with LOSC and runs the structural inversions with InversionKit.
+
+ATHENA is research software. It assumes that compatible versions of AIMS and InversionKit
+are installed, and that the CLES and LOSC commands are available.
+
+
+=======================================
+ Disclaimer 
+=======================================
+ATHENA is a free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+ATHENA is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details at <http://www.gnu.org/licenses/>.
+A copy of the license is provided in the LICENSE file.
+
+
+=======================================
+ Citation
+=======================================
+If you use ATHENA, please cite Bétrisey et al. (2023, 2026).
+TODO: full references.
+
+
+=======================================
+ Requirements
+=======================================
+- bash and the usual Unix tools (tar, grep, ...); Slurm for RunSbatch.sh (optional)
+- Python 3 with numpy, pandas and matplotlib
+- AIMS: results of the modelling of each target (see "Inputs" below)
+- CLES (version 19.2) and LOSC (version 42.2), with the commands select-cles, haya, cles,
+  summary, addatmos, model19 and cles2osc in the PATH, as well as targetfreqL42 and
+  eig_calcL42 (variants of LOSC)
+- Java and the no-GUI version of InversionKit (jar file, see InversionKitJar in config.sh)
+
+
+=======================================
+ Usage
+=======================================
+
+1) Configuration
+----------------
+All the user options are set in config.sh: paths (root, InversionKitJar, ...), modelling
+options and the steps to run. The input physics of CLES is set in cles_template.cmd and
+must be consistent with the grid used in AIMS (Mass, X, Z, MaxAge and AlphaOver are set
+automatically from the AIMS results and must not be in the template).
+
+The names of the AIMS parameters read by ATHENA (Mass, log_Z, Y, Age, Radius, Teff, log_g,
+overshoot, coefficients of the surface effects) are set in AIMS_PARAM_NAMES at the top of
+utilities.py. Adapt them if your AIMS grid uses other names.
+
+
+Inputs
+------
+Each target has its own folder in $root (see config.sh):
+
+    $root/<target>/<target>_AIMS/          AIMS output folder
+    $root/<target>/<target>-freq-obs.txt   observed frequencies (created automatically
+                                           from the AIMS README if make_obs_file=true)
+
+The AIMS folder must contain:
+    results_big.txt          always (values and uncertainties of the parameters)
+    best_MCMC_model.txt      if ResType=MCMC
+    best_grid_model.txt      if ResType=BEST_GRID
+    statistical_model.txt    if ResType=STAT (results_big.txt is used if absent)
+    README                   if make_obs_file=true (observed frequencies used by AIMS)
+
+The parameters used are the mass, log_Z, Y, the age (Myr), the radius (solar radius),
+Teff, log_g, the overshoot (optional, 0 if absent) and the BG2 coefficients A3_surf and
+Am1_surf (with their uncertainties in results_big.txt).
+
+The file <target>-freq-obs.txt has 4 columns: l n freq dfreq (frequencies in muHz), one
+mode per line, with an optional header line.
+
+The target name must not contain the characters "-" (used as separator in the file
+names) and "/". The scripts can be called from any folder.
+
+
+2) One target
+-------------
+    ./AIMS_to_CLES.sh <target> <ResType>     # ResType: MCMC, STAT, BEST_GRID or RESULTS_BIG
+    ./CLES_to_InvKit.sh <target>
+
+Example:
+    ./AIMS_to_CLES.sh 233121747_l2_Nu MCMC
+    ./CLES_to_InvKit.sh 233121747_l2_Nu
+
+
+3) Several targets (local loop)
+-------------------------------
+    for x in target1 target2 target3; do
+        ./CLES_to_InvKit.sh $x
+    done
+
+or with a list of targets (one per line, # for comments):
+    for x in $(grep -v '^#' targets.txt); do
+        ./AIMS_to_CLES.sh $x MCMC
+    done
+
+
+4) Several targets on a Slurm cluster
+-------------------------------------
+List the targets in $TargetsFile (default: targets.txt, one target per line, # for
+comments), set the Slurm options in config.sh, then submit one job per target:
+    ./RunSbatch.sh AIMS_to_CLES
+    ./RunSbatch.sh CLES_to_InvKit
+The Slurm output files (SlurmOut, SlurmErr) are written in the submission folder. The
+second task needs the results of the first one: wait for the end of the first jobs.
+
+
+5) Other configuration file
+---------------------------
+By default, the scripts read the config.sh located next to them. To use another one:
+    ATHENA_CONFIG=/absolute/path/to/my_config.sh ./AIMS_to_CLES.sh <target> MCMC
+
+
+6) Running again
+----------------
+Each step can be switched on or off in config.sh, e.g. to redo only the selection of the
+optimal model with a larger EchelleBallRadius: run_CLES=false, and the frequency files
+already computed are kept (recompute_frequencies=false).
+
+A new CLES sequence (run_CLES=true) is refused if the Sequence folder already contains
+the models of a previous sequence: CLES does not remove the models of a previous (longer)
+sequence, and the PMS archive and frequency files would be outdated. Rename or move the
+Sequence folder first: ATHENA never deletes the models of a previous sequence.
+
+
+=======================================
+ Outputs
+=======================================
+For each target, the following folders are created in $root/<target>/:
+
+Sequence/
+    <target>.cmd                        CLES input file written from the AIMS results
+    <target>-NNNN.dat, <target>-sum.txt CLES models and summary of the sequence
+    PMS_models.tar.gz                   pre-main sequence models (compress_PMS=true)
+    <target>-freq/                      frequencies of the models around the optimal radius,
+                                        and <target>-atm-NNNN-lowest_chi2_echelle_diagram.png
+    echelle_optimal_number              number of the model with the lowest chi2
+    <target>-atm-NNNN.*                 optimal model with atmosphere (structure, frequencies)
+    <target>-atm-NNNN-BG2_echelle_diagram.png
+                                        echelle diagram with the BG2 surface correction
+    Checks                              end of the sequence and mode identification
+                                        (results of the last run)
+
+Inversions/
+    <target>-atm-NNNN-DiffFreq.txt      relative frequency differences
+    <target>-atm-NNNN-SurfDiffFreq-BG2.txt
+                                        same, corrected with the AIMS surface effects
+    <target>-atm-NNNN.mod(.eig)         structure and eigenfunctions of the optimal model
+    + the InversionKit results
+
+Diagnostics/current/
+    Safety     one line per run: date, script and status (OK, WARNING or FAILED with the
+               failing step). Check this file first when running many targets.
+    Options    configuration used for each run: ATHENA version (VERSION file), arguments
+               and values of all the config.sh variables, after the consistency checks
